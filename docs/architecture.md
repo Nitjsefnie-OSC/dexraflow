@@ -34,6 +34,7 @@ flowchart LR
 
     subgraph CRM["CRM"]
         HS["HubSpot<br/>crm/hubspot.py"]
+        SF["Salesforce<br/>crm/salesforce.py"]
         GUARD{{"Write guard<br/>ALLOWED_WRITE_PORTALS"}}
     end
 
@@ -107,8 +108,9 @@ flowchart LR
 - **Recovery writes only approved plans.** `recovery apply` is its one command that can write, through
   the same guard. The others open HubSpot read-only (`tests/test_recovery_engine.py`).
 - **Narrow writes.** Dexraflow can create a contact, set an owner and create a task. An approved
-  recovery can also set the contact properties its policy names. It never
-  deletes records and never edits workflows, properties or settings.
+  recovery can also set the contact properties its policy names. It does not delete CRM records,
+  except for a HubSpot reminder task that Dexraflow created itself, when you request undo before
+  anyone has started the task. It never edits workflows, properties or settings.
 - **AI is optional.** Only `dexraflow ask` sends anything to a model: the rules and totals,
   never lead or contact data ([`ask.py`](../dexraflow/ask.py), `tests/test_ask.py`).
 
@@ -164,7 +166,7 @@ These are directions, not commitments. See [ROADMAP.md](../ROADMAP.md).
 - **Promise checks in `check` and `monitor`**, after `run` (#36), and for connectors that
   can list both sides of other promises, so failures such as a stopped enrichment (GTM-007)
   can be detected.
-- **More CRMs**, starting with Salesforce (#37), through the same `CRM` interface.
+- **CRM connectors**, starting with Salesforce (#37) through the same `CRM` interface. Salesforce is experimental (`DEXRAFLOW_CRM=salesforce`): it reads Leads or Contacts, owners and logged replies; writes behind the write guard. Declares `contact_to_owner` and `owner_to_reply` promises but has no `DELETE_TASK` capability.
 - **Routing by territory or segment** (#38), as a design discussion first.
 - **Postgres storage**, behind the same `Storage` interface.
 - **More notifiers** (Microsoft Teams, email).
