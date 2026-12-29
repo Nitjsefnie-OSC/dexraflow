@@ -41,6 +41,7 @@ flowchart LR
 
     subgraph Notify["Notifiers"]
         SL["Slack<br/>notify/slack.py"]
+        EM["Email (experimental)<br/>notify/email.py"]
         CO["Terminal<br/>notify/console.py"]
     end
 
@@ -55,6 +56,7 @@ flowchart LR
     CHK -- "writes, when a rule is on" --> GUARD --> HS
     ENG <--> ST
     ENG --> SL
+    ENG --> EM
     ENG --> CO
 ```
 
@@ -67,7 +69,7 @@ flowchart LR
 | Checks | [`dexraflow/checks/`](../dexraflow/checks/) | One file per failure: `form_no_contact`, `no_owner`, `no_reply_remind`, `no_reply_escalate`. Each is a `Check` subclass ([`base.py`](../dexraflow/checks/base.py)) found automatically. |
 | CRM connectors | [`dexraflow/crm/`](../dexraflow/crm/) | `CRM` interface ([`base.py`](../dexraflow/crm/base.py)); HubSpot ([`hubspot.py`](../dexraflow/crm/hubspot.py)); an in-memory CRM for tests and the demo ([`memory.py`](../dexraflow/crm/memory.py)). |
 | Lead sources | [`dexraflow/sources/`](../dexraflow/sources/) | `LeadSource` interface ([`base.py`](../dexraflow/sources/base.py)), read only. HubSpot forms, the inbound webhook, the experimental generic webhook and Calendly sources, and an in-memory source. |
-| Notifiers | [`dexraflow/notify/`](../dexraflow/notify/) | `Notifier` interface; Slack and the terminal. |
+| Notifiers | [`dexraflow/notify/`](../dexraflow/notify/) | `Notifier` interface; Slack, the terminal and the experimental email notifier. |
 | Storage | [`dexraflow/storage/`](../dexraflow/storage/) | `Storage` interface; SQLite in one local file. Holds followed requests, the action log and queued messages. |
 | Rules | [`rulesfile.py`](../dexraflow/rulesfile.py), [`rules_schema.py`](../dexraflow/rules_schema.py), [`default_rules.yaml`](../dexraflow/default_rules.yaml) | Waiting times, modes, owners. Every action is `off` by default. |
 | Monitoring | [`health.py`](../dexraflow/health.py), [`monitoring.py`](../dexraflow/monitoring.py) | `check`, `report`, `status` and `monitor`. Classifies each run as healthy, findings, partial, insufficient or failed, stores runs and findings in storage, announces new findings once, and reports its own health. See [monitoring.md](monitoring.md). |
@@ -158,7 +160,8 @@ connector is `experimental` until someone confirms it on a sandbox account. The 
 
 `pytest` runs the whole suite offline. The CRM, sources and notifiers are replaced by the
 in-memory versions or by recorded, made-up HTTP exchanges
-([`testing/fake_http.py`](../dexraflow/testing/fake_http.py)). No test calls HubSpot, Slack or
+([`testing/fake_http.py`](../dexraflow/testing/fake_http.py)), and a mail server by the same kind of
+exchanges ([`testing/fake_smtp.py`](../dexraflow/testing/fake_smtp.py)). No test calls HubSpot, Slack or
 an AI model. CI runs the suite on Linux with Python 3.10, 3.11, 3.12 and 3.13.
 
 ## Planned, not built

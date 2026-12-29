@@ -1,0 +1,61 @@
+{
+  "description": "A structured message becomes one plain-text email with the same facts.",
+  "exchanges": [
+    {
+      "request": {
+        "method": "CONNECT",
+        "url": "mail.example.com:587",
+        "json_contains": {
+          "tls": false
+        }
+      },
+      "response": {
+        "status": 220
+      }
+    },
+    {
+      "request": {
+        "method": "STARTTLS",
+        "url": "mail.example.com:587",
+        "json_contains": {
+          "certificate_checked": true
+        }
+      },
+      "response": {
+        "status": 220
+      }
+    },
+    {
+      "request": {
+        "method": "AUTH",
+        "url": "mail.example.com:587",
+        "json_contains": {
+          "user": "alerts@example.com"
+        }
+      },
+      "response": {
+        "status": 235
+      }
+    },
+    {
+      "request": {
+        "method": "SEND",
+        "url": "mail.example.com:587",
+        "json_contains": {
+          "from": "alerts@example.com",
+          "to": [
+            "ops@example.com"
+          ],
+          "subject": "Owner assigned",
+          "text": "Owner assigned\n\nA lead had no owner after 30 minutes.\n\nLead: ada.example@example.com\n\nTo undo: dexraflow undo 1\n\nDexraflow action 1\n"
+        }
+      },
+      "response": {
+        "status": 250
+      }
+    }
+  ],
+  "expect": {
+    "text": "Owner assigned. A lead had no owner after 30 minutes."
+  }
+}

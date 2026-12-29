@@ -472,6 +472,7 @@ confirmed against the real service.
 | `generic_webhook` | Lead source | experimental | Reads submissions from any JSON endpoint. |
 | `calendly` | Lead source | experimental | Reads bookings, counted from when they were made. See [its page](docs/connectors/calendly.md). |
 | `slack` | Notifier | official | An incoming webhook. |
+| `email` | Notifier | experimental | One plain-text email per message, over SMTP with TLS. Set `DEXRAFLOW_NOTIFIER=email`. See [its page](docs/connectors/email.md). |
 | `console` | Notifier | official | Prints messages in the terminal. |
 | `memory` | CRM and lead source | official | Built in, for the demo and the tests; not for real data. |
 
@@ -841,6 +842,8 @@ From `.env.example`. Secrets live only in `.env`, never in rules.yaml.
 | `SALESFORCE_OBJECT` | `Lead` (default) or `Contact`. | Yes |
 | `CALENDLY_API_TOKEN` | A Calendly personal access token, for the `calendly` source (experimental). | Needed for Calendly |
 | `CALENDLY_SCOPE` | `user` (default) or `organization`. | Yes |
+| `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | The mail server, its login, the sender and the recipients, for the `email` notifier (experimental). | Needed for email |
+| `EMAIL_PORT` | The mail server's port (default 587; 465 is encrypted from the start). | Yes |
 
 Also read when set: `DEXRAFLOW_CRM` and `DEXRAFLOW_NOTIFIER` (pick a connector by name),
 `DEXRAFLOW_DEBUG` (the same as `--debug`), `DEXRAFLOW_THEME=light` (the terminal colours for a light
