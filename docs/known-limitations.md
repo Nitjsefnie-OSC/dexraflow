@@ -27,9 +27,9 @@ ends with what it could not see.
 - **One confirmed CRM: HubSpot.** The Salesforce connector is experimental: it passes its
   contract tests but has not been confirmed on a real org
   ([#37](https://github.com/dexraflow/dexraflow/issues/37)). Other CRMs need a connector.
-- **`generic_webhook`, `calendly` and `dexraflow ask` are experimental.** The Calendly source
-  passes its contract tests but has not been confirmed on a real account. `ask` is tested with
-  a stand-in model, not a live one, and needs your own Anthropic key.
+- **`generic_webhook`, `calendly`, `email` and `dexraflow ask` are experimental.** The Calendly
+  source and the email notifier pass their contract tests but have not been confirmed on a real
+  account. `ask` is tested with a stand-in model, not a live one, and needs your own Anthropic key.
 - **The inbound webhook** runs on Python's built-in server. Put it behind HTTPS (a reverse
   proxy or a platform that terminates TLS); it does not do that itself.
 
@@ -59,7 +59,7 @@ ends with what it could not see.
 - **It runs where you run it.** `dexraflow monitor` checks only while its process runs on a
   machine that is on; there is no hosted service. Keep it running with cron, systemd or Docker
   ([monitoring.md](monitoring.md)), and use a heartbeat URL to notice when it stops.
-- **Monitoring alerts go to one place:** Slack or the terminal. There is no email or paging
+- **Monitoring alerts go to one place:** Slack, email or the terminal. There is no paging
   integration, and no escalation if nobody reads the message.
 - **Storage is one local SQLite file.** Two runs never work at the same time (a lock), but
   two machines do not share history.

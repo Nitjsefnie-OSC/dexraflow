@@ -171,7 +171,10 @@ def check_settings(f: Facts) -> None:
         _line(f, PASS, "Setting ALLOWED_WRITE_PORTALS", "does not list this account, so Dexraflow cannot change the CRM. That is the safe start.")
     url = os.environ.get("SLACK_WEBHOOK_URL") or ""
     f.slack = bool(url)
-    if not url:
+    chosen = os.environ.get("DEXRAFLOW_NOTIFIER")
+    if chosen and chosen != "slack":
+        _chosen_notifier(f, chosen)
+    elif not url:
         _line(f, WARN, "Setting SLACK_WEBHOOK_URL", "is not set, so messages are printed in the terminal instead of Slack.",
               cause="No Slack incoming webhook is in .env.", fix="Create an incoming webhook in Slack and add SLACK_WEBHOOK_URL to .env. This is optional.")
     elif not url.startswith("https://"):
@@ -179,6 +182,19 @@ def check_settings(f: Facts) -> None:
               cause="The value is not a full web address.", fix="Copy the whole webhook address from Slack into .env.")
     else:
         _line(f, PASS, "Setting SLACK_WEBHOOK_URL", "is set.")
+
+
+def _chosen_notifier(f: Facts, name: str) -> None:
+    from . import notify
+    found = notify.available()
+    if name not in found:
+        _line(f, FAIL, "Setting DEXRAFLOW_NOTIFIER", f"names no notifier: {name}.", "DX103",
+              fix=f"Use one of: {', '.join(sorted(found))}.")
+    elif not found[name]().ready():
+        _line(f, FAIL, "Setting DEXRAFLOW_NOTIFIER", f"is {name}, which is not set up, so no message is sent.", "DX102",
+              cause="One of its settings is missing or not valid.", fix=f"Check in .env: {', '.join(found[name].env_vars)}.")
+    else:
+        _line(f, PASS, "Setting DEXRAFLOW_NOTIFIER", f"is {name}, and its settings are filled in. No message was sent to try them.")
 
 
 def _hubspot(http: Any, method: str, path: str, **kw: Any) -> Any:

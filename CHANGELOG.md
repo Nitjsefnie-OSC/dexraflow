@@ -8,6 +8,14 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `email`, an experimental notifier that sends each message as one plain-text email through your
+  mail server, with the same facts as in Slack. It needs an encrypted connection (TLS on port
+  465, STARTTLS on every other one) and checks the server's certificate; otherwise nothing is
+  sent. Switch it on with `DEXRAFLOW_NOTIFIER=email`. New settings: `EMAIL_HOST`, `EMAIL_PORT`,
+  `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_FROM` and `EMAIL_TO`. New error code: DX207.
+  `dexraflow doctor` says whether the notifier in `DEXRAFLOW_NOTIFIER` is set up, instead of
+  asking for a Slack webhook. For connector tests, `FakeSMTP` plays a mail session from the same
+  fixtures as `FakeHTTP` (#78).
 - `calendly`, an experimental lead source that follows Calendly bookings like form fills. The
   clock starts when the booking was made, not when the meeting takes place. A cancelled booking
   still counts, and a rescheduled one counts once, from the first booking. It reads the bookings

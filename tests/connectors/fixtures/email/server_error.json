@@ -1,0 +1,18 @@
+{
+  "description": "The server closes the connection at once (421).",
+  "exchanges": [
+    {
+      "request": {
+        "method": "CONNECT",
+        "url": "mail.example.com:587"
+      },
+      "response": {
+        "status": 421
+      }
+    }
+  ],
+  "expect": {
+    "text": "Owner assigned. A lead had no owner after 30 minutes.",
+    "returns": false
+  }
+}
